@@ -1,0 +1,86 @@
+<%- include('header') -%>
+<div class="fileDiv" style="text-align: center;">
+    <h1>paypal</h1>
+    <%-course.title%>
+    <form action=""></form>
+    <ul >       
+        <li style="border-radius: 10px; margin: 5px;">
+            <div>
+                <label for="">paypal account: </label>
+                <input id="account" type="email">
+            </div>
+        </li>
+        <li style="border-radius: 10px; margin: 5px;">
+            <div>
+                <label for="">paypal password: </label>
+                <input id="password" type="password">
+            </div>
+        </li><br>
+        <p id="paragraph"></p>
+        <li>
+            <div>
+                amount: <label id = "price" for=""><%-course.price%></label>
+            </div>
+        </li>
+    </ul>
+    
+    <button onclick="purchase()">purchase</button>
+</div>
+
+
+<script>
+    function purchase()
+    {
+        console.log("hi");
+        let account = document.querySelector('#account')
+        let password = document.querySelector('#password')
+        let paragraph = document.querySelector('#paragraph')
+        let price = document.querySelector('#price')
+        console.log('imagine we checked em lol');
+
+        if(account.value == "" || password.value == "")
+        {
+            if(account.value == "" )
+            {
+                account.style.borderColor = "red"
+                paragraph.innerText = "account is missing!"
+            }
+            if(password.value == "" )
+            {
+                password.style.borderColor = "red"
+                paragraph.innerText = "password is missing!"
+            }
+        }
+        else
+        {
+            account.style.borderColor = ""
+            password.style.borderColor = ""
+            paragraph.innerText = "course was successfully purchased"
+            let details = {
+                account: account.value,
+                password: password.value,
+                price: price.innerText
+            }
+            fetch('/pay', {
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(details)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.res == 'not logged in!')
+                {
+                    location.replace('/')
+                }
+                else
+                {
+                    location.reload()
+                }
+            })
+        }
+    }
+</script>
+
+<%- include('footer') -%>

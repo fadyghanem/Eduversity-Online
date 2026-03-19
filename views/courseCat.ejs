@@ -1,0 +1,43 @@
+<%- include('header') -%>
+  <h1>hello <%=data.username %></h1>
+
+  <h1 id = "cat"><%=category%></h1>
+  <div id="row"></div>
+
+  <button onclick="slideCaller()">></button>
+  
+
+  <script>
+    let x = 0
+    let cat = document.getElementById('cat').innerText
+    function slideCaller()
+    {
+        slide(cat)
+    }
+    slide(cat)
+
+      function slide(cat)
+      {
+        fetch('/getCategory?from=' + x + "&&category=" + cat)
+        .then(response => response.json())
+        .then(courses => {
+          courses.forEach(course => {
+            document.getElementById("row").innerHTML += 
+            ` <div class='column'>
+                <div class='card' onclick(coursePage(${course._id}))>
+                  <div style="height: 50%">${course.title}</div>
+                  <div style="height: 40%"></div>
+                  <a href="/coursePage/${course._id}">${course.price}</a>
+                </div>
+              </div>`
+          });
+        });
+        x++
+      }
+
+      function coursePage(id)
+      {
+        window.location.href(`/coursePage?_id` + id)
+      }
+  </script>
+  <%- include('footer') -%> 

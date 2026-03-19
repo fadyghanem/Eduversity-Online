@@ -1,0 +1,188 @@
+<%- include('header') -%>
+
+<div class="fileDiv" >
+    <ul >
+        <div>
+            <%-permissions%>
+            <label for="" style="float: left;"><%-question.user_name%>:</label>
+            <label for="" style="float: right;"><%-question.date%></label>
+            <label for="" style="opacity: 0.5;"><%-question.title%></label>
+        </div>
+         
+        <li style="border-radius: 10px; margin: 5px;">
+            <div>
+                <%-question.description%>
+            </div>
+        </li>
+        
+    </ul>
+
+</div>
+
+<div class="fileDiv" style="padding-top: 10px;">
+
+    <button id="addbtn" type="button" onclick="addQuestion()" style="display: block;">add answer</button>
+
+    <div id="fileInputDiv">
+
+    </div><br>
+
+    <%if(permissions){
+        answers.forEach(answer => { %>
+        <ul >
+            <div>
+                
+                <label for="" style="float: left;"><%-answer.user_name%>:</label>
+                <label for="" style="float: right;"><%-answer.status%></label>
+                <label for="" style="opacity: 0.5;"><%-answer.date%></label>
+            </div>
+             
+            <li style="border-radius: 10px; margin: 5px;" <%if(answer.status == 'correct'){%> class='green' <%}
+                else if(answer.status == 'wrong'){%> class='red' <%}
+                %>
+                >
+                <div>
+                    <%-answer.description%>
+                </div>
+                <button onclick="reveal(this)">update</button><div class="update" style="display: none;">
+                    <button onclick="update('c', '<%-answer._id%>')">correct</button>
+                    <button onclick="update('w', '<%-answer._id%>')">wrong</button>
+                    <button onclick="update('d', '<%-answer._id%>')">delete</button>
+                </div>
+                
+            </li>
+            
+        </ul>
+        
+    <% })
+    }
+    else
+    {
+        answers.forEach(answer => { %>
+            <ul >
+                <div>
+                    
+                    <label for="" style="float: left;"><%-answer.user_name%>:</label>
+                    <label for="" style="float: right;"><%-answer.status%></label>
+                    <label for="" style="opacity: 0.5;"><%-answer.date%></label>
+                </div>
+                 
+                <li style="border-radius: 10px; margin: 5px;" <%if(answer.status == 'correct'){%> class='green' <%}
+                    else if(answer.status == 'wrong'){%> class='red' <%}
+                    %>
+                    >
+                    <div>
+                        <%-answer.description%>
+                    </div>
+                </li>
+                
+            </ul>
+            
+        <% })
+    }%>
+
+    
+</div>
+
+<script>  
+
+
+let Id = 0
+    function addQuestion()
+    {
+        document.getElementById("addbtn").style.display = "none"
+      var fileDiv = document.createElement('div');
+      fileDiv.classList.add('fileDiv');
+      fileDiv.id = Id;
+
+      // Create textarea for section description
+      var answerTextarea = document.createElement('textarea');
+      answerTextarea.name = 'answerDescription';
+      answerTextarea.cols = '50';
+      answerTextarea.rows = '3';
+      answerTextarea.placeholder = 'answer description';
+      fileDiv.appendChild(answerTextarea);
+
+        var paragraph = document.createElement('p');
+        fileDiv.appendChild(paragraph)
+
+      fileDiv.appendChild(document.createElement('br'));
+
+
+
+      // Create button to remove the file div
+      var removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'cancel';
+      removeButton.addEventListener('click', function() {
+        cancel(this); // Pass the clicked button as an argument
+      });
+      fileDiv.appendChild(removeButton);
+
+      // Create button to add an answer to the file div
+      var postButton = document.createElement('button');
+      postButton.type = 'button';
+      postButton.textContent = 'post';
+      postButton.addEventListener('click', function() {
+        console.log('hello')
+        console.log(answerTextarea.value);
+        //document.getElementsByName
+        let answer = {
+            description: answerTextarea.value
+        }
+        fetch('/addAnswer', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(answer)
+        }).then(location.reload())
+        
+        //location.href = "/endpoint"
+      });
+      fileDiv.appendChild(postButton);
+
+
+      // Append the fileDiv to the body or another container element
+      document.getElementById("fileInputDiv").appendChild(fileDiv);
+
+      Id++
+      console.log("hello");
+    }
+
+    function cancel(button) {
+    // Find the parent fileDiv based on the clicked button
+    var fileDiv = button.closest('.fileDiv');
+    
+    document.getElementById("addbtn").style.display = "block"
+
+    // Remove the fileDiv if found
+    if (fileDiv) {
+      fileDiv.remove();
+    }
+  }
+
+
+  function update(change, id)
+  {
+    fetch('/updateAnswer', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({change: change, id: id})
+        }).then(location.reload())
+  }
+
+  function reveal(btn)
+  {
+    var ele = btn.nextSibling
+    console.log(btn)
+    console.log(ele);
+    ele.style.display = 'block'
+  }
+
+</script>
+    
+
+<%- include('footer') -%>

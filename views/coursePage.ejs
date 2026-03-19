@@ -1,0 +1,75 @@
+<%- include('header') -%>
+
+<div class="fileDiv" style="text-align: center; margin: 20px 20% 20px 20%;">
+    <h1><%-course.title%></h1>
+    <h2><%-course.description%> blah blah blah</h2>
+
+    <a href="forums">visit course forums</a>
+    <a href="reviews">add a review!</a>
+
+<%
+
+let i = 0;
+let j = 0;
+-course.material.forEach(section =>{
+    %>
+    <div class="fileDiv" style="background-color: rgb(198, 255, 247); text-align: center; margin: 20px 20% 20px 20%;">
+        
+        <p style="margin: 10px;">
+            title: <%-section.section_Title%>   <br><br>
+            duration: <%-section.section_duration%> <br>
+            <button  onclick="showvid('<%-section.section_Title%>', this)" >open section</button>
+        </p>
+        <div id="<%-section.section_Title%>" style=" display: none">
+            <video  src="/<%-section.section_file_path%>" controls style="width: 80%;; padding: 10%;"></video>
+
+            <%section.section_assignment_paths.forEach(path => {
+                %>
+
+                <form action="/submitAssignment/<%=i%>/<%=j%>" method="post" enctype="multipart/form-data">
+                    <a href="/<%-path%>">assignment</a>
+                    <%if(submissions[i][j] != '-1') { 
+                        %>
+                        already submitted <%-submissions[i][j]%>/100
+                        <%
+                     }
+                     else{
+                        %>
+                        <input type="file" name="file" id="file">
+                        <button type="submit">submit</button>
+                        <%
+                     }%>
+                    
+                </form>
+                <%
+                j++
+            })%>
+            
+        </div>
+    </div>
+    <%
+    j = 0;
+    i++
+})
+%>
+
+</div>
+<script>
+
+    function showvid(title, thiss)
+    {
+        console.log(thiss);
+        if(document.getElementById(title).style.display == 'block')
+        {
+            document.getElementById(title).style.display = 'none'
+            thiss.innerText = 'open section'
+        }  
+        else 
+        {
+            document.getElementById(title).style.display = 'block'
+            thiss.innerText = 'close section'
+        }
+            
+    }
+</script>
+<%- include('footer') -%> 

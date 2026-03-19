@@ -1,0 +1,102 @@
+<%- include('header') -%>
+
+
+<div class="fileDiv" style="padding: 20px;">
+    <h2 style="text-align: center;" ><%-user.firstname%> <%-user.lastname%></h2><br>
+    <div>
+        <div>
+            <label for="">username: <%-user.username%></label>
+        </div><br>
+        <div>
+            <label for="">email: <%-user.email%></label>
+        </div><br>
+    </div>
+    <ul>
+        <li>
+            <button onclick="password()">change password</button>
+        </li>
+    </ul>
+    <div id="changer"></div>
+    <p id="message"></p>
+</div>
+
+<script>
+function password()
+{
+    let changer = document.getElementById('changer')
+    let msg = document.getElementById('message')
+    changer.innerHTML =''
+
+    let oldpass = document.createElement('input')
+    oldpass.placeholder = 'enter old password'
+    oldpass.type = 'password'
+
+    changer.append(oldpass)
+    changer.append(document.createElement('br'))
+
+    let newpass = document.createElement('input')
+    newpass.placeholder = 'enter new password'
+    newpass.type = 'password'
+
+    changer.append(newpass)
+    changer.append(document.createElement('br'))
+
+    let conpass = document.createElement('input')
+    conpass.placeholder = 'confirm new password'
+    conpass.type = 'password'
+
+    changer.append(conpass)
+    changer.append(document.createElement('br'))
+
+    let btn = document.createElement('button')
+    btn.innerText = 'change'
+    btn.addEventListener('click', () => {
+
+        if(oldpass.value == '' || newpass.value == '' || conpass.value == '')
+        {
+            msg.innerText ='missing details'
+        }
+        else if(newpass.value != conpass.value)
+        {
+            msg.innerText ='new password does not match confirm password'
+        }
+        else if(newpass.value == oldpass.value)
+        {
+            msg.innerText ='new password cant be the old password'
+        }
+        else if(newpass.value.length < 6 || newpass.value.length > 16)
+        {
+            msg.innerText ='new password should be 6-16 characters'
+        }
+        else
+        {
+            fetch('/change', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    change: 'password',
+                    oldpass: oldpass.value,
+                    newpass: newpass.value
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.res == 'not logged in!')
+                {
+                    location.replace('/')
+                }
+                else if(data.res == 'password changed successfully!')
+                {
+                    changer.innerHTML = ''
+                }
+                msg.innerText = data.res
+            })
+        }
+    })
+    changer.append(btn)
+}
+
+</script>
+<%- include('footer') -%>

@@ -1,0 +1,155 @@
+<%- include('header') -%>
+
+<div class="fileDiv" style="display: inline;"><%-course.title%></div>
+
+
+
+<div class="fileDiv" >
+    <ul >
+        <div>
+            
+            <label for="" style="float: left;"><%-course.title%> </label>
+            <label for="" style="float: right;"><%-course.date%></label>
+            <label for="" style="opacity: 0.5;">_by <%-course.instructor_name%></label>
+        </div>
+         
+        <li style="border-radius: 10px; margin: 5px;">
+            <div>
+                <%-course.description%>
+            </div>
+        </li>
+        
+    </ul>
+
+</div>
+
+
+<div class="fileDiv" style="padding: 10px;">
+
+
+  <div id="fileInputDiv">
+
+  </div><br>
+
+    <%students.forEach(student => { %>
+        <ul >
+            <div>
+                <%-student.name%>
+                <button onclick="getSubs(this, '<%-student.id%>','<%-course._id%>')">open submissions</button>
+            </div>
+             <a href=""></a>
+        </ul>
+        
+    <% })%>
+
+    
+</div>
+
+
+<script>
+    function check() 
+    {
+
+        console.log(document.getElementsByName('file')[0].files[0]);
+        
+    }
+    function getSubs(ele, sid, cid)
+    {
+        if(ele.innerText == 'open submissions')
+        {
+            let divv = ele.parentElement
+            console.log(divv);
+            fetch('/getsubmissions', {
+                        method: 'POST',
+                        headers: {
+                        'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                                user_id: sid,
+                                course_id: cid
+                            })
+                    })
+            .then(res => res.json())
+            .then(data => {
+                let subdiv = document.createElement('div')
+                subdiv.id = 'subdiv'
+                let lu = document.createElement('lu')
+                data.res.forEach(sub => {
+                    let li = document.createElement('li')
+                    let sublink = document.createElement('a')
+                    sublink.href = sub.subpath
+                    sublink.innerText = 'submission'
+                    li.append(sublink)
+
+                    let grade = document.createElement('input')
+                    grade.style.width = '30px'
+                    grade.value = sub.grade
+                    li.append(grade)
+                    li.append('/100')
+
+                    let message = document.createElement('p')
+
+
+                    let subgrade = document.createElement('button')
+                    subgrade.innerText = 'confirm grade'
+                    subgrade.addEventListener('click', () => {
+
+                        console.log(grade.value);
+
+                        if(grade.value != '')
+                        {
+                            if(parseInt(grade.value) == grade.value)
+                            {
+                                if(grade.value >= 0 && grade.value <= 100)
+                                {
+                                    message.innerText = 'grade updated successfully!'
+                                    fetch('/grade', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                        },
+                                        body: JSON.stringify({
+                                            submission_id: sub._id,
+                                            grade: grade.value
+                                        })
+                                    })
+                                }
+                                else
+                                {
+                                    message.innerText = 'grade must be 0-100!'
+                                }
+                            }
+                            else
+                            {
+                                message.innerText = 'grade must be numbers only!'
+                            }
+                        }
+                        else
+                        {
+                            message.innerText = 'grade is empty!'
+                        }
+                    })
+
+                    li.append(subgrade)
+                    li.append(message)
+
+                    lu.append(li)
+                    lu.append(document.createElement('br'))
+                })
+                subdiv.append(lu)
+                divv.append(subdiv)
+                ele.innerText = 'close submissions'
+            })
+            .catch(error => {
+                console.log(error);
+            })
+        }
+        else
+        {
+            document.getElementById('subdiv').remove()
+            ele.innerText = 'open submissions'
+        }
+    }
+</script>
+
+<%- include('footer') -%>

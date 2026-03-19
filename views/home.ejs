@@ -1,0 +1,40 @@
+<%- include('header') -%>
+  <h1 style="text-align: center;">hello <%=data.user_name %></h1>
+  
+  <div id="row"></div>
+  <button onclick="slide()">></button>
+  
+  <br>
+
+
+  <script>
+    let x = 0
+    slide()
+
+      function slide()
+      {
+        fetch('/getcourses?from=' + x)
+        .then(response => response.json())
+        .then(courses => {
+          courses.forEach(course => {
+            document.getElementById("row").innerHTML += 
+            ` <div class='column'>
+                <div class='card' onclick(coursePage(${course._id}))>
+                  <div style="height: 50%">${course.title}</div>
+                  <div style="height: 40%"></div>
+                  <a href="/coursePage/${course._id}"style="height: 5%">${course.price}</a>
+                </div>
+              </div>`
+              /* <div style="height: 40%">${course.description}</div> */
+          });
+        });
+        x++
+      }
+
+      function coursePage(id)
+      {
+        //window.location.href(`/coursePage?_id` + id)
+        window.location.href(`/a/` + id `/abc`)
+      }
+  </script>
+  <%- include('footer') -%> 

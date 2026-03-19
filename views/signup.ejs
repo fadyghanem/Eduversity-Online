@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="/css/registrationCss.css">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300&display=swap" rel="stylesheet">
+    
+    <title>Document</title>
+</head>
+<body>
+    <div class="registration-form">
+        <h1>Sign Up</h1>
+        <form action="signup" method="post">
+
+            <p>first name: </p>
+            <input type="text" name="firstname" placeholder="first name"><br>
+
+            <p>last name: </p>
+            <input type="text" name="lastname" placeholder="last name"><br>
+
+            <p>username: </p>
+            <input type="text" name="username" placeholder="username"><br>
+
+            <p>email: </p>
+            <input type="email" name="email" placeholder="email"><br>
+
+            <p>password: </p>
+            <input type="password" name="password" placeholder="password"><br>
+
+            <p>confirm-password: </p>
+            <input type="password" name="confirm" placeholder="confirm password"><br>
+
+            <button type="submit">Sign Up</button>
+
+            <p id="message"><%=msg%></p>
+
+            <p>already have an account? <a href="/">login</a></p>
+
+        </form>
+    </div>
+</body>
+</html>

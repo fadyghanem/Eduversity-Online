@@ -1,0 +1,190 @@
+<%- include('header') -%>
+
+  <div class="fileDiv" style="margin: 1% 5%;background-color: rgba(253, 207, 169, 0.747);text-align: center;">
+
+    <h1>create course!</h1><br>
+    <form action="/uploadd" method="post" enctype="multipart/form-data">
+
+      <label for="title">course title</label>
+      <input type="text" name="title" id=""><br>
+
+      <div style="padding: 10px 30% 10px 40%; float: left; text-align: left;">
+        <label for="">which categories does you course fall into?</label><br>
+        <input type="checkbox" id="" name="cat" value="math">
+        <label for="math">math</label><br>
+        
+        <input type="checkbox" id="" name="cat" value="science">
+        <label for="science">science</label><br>
+
+        <input type="checkbox" id="" name="cat" value="development">
+        <label for="development">development</label><br>
+
+        <input type="checkbox" id="" name="cat" value="marketing">
+        <label for="marketing">marketing</label><br>
+
+        <input type="checkbox" id="" name="cat" value="music">
+        <label for="music">music</label><br>
+
+        <input type="checkbox" id="" name="cat" value="software">
+        <label for="software">software</label><br>
+
+        <input type="checkbox" id="" name="cat" value="sport">
+        <label for="sport">sport</label><br>
+
+        <input type="checkbox" id="" name="cat" value="design">
+        <label for="design">design</label><br>
+
+        <input type="checkbox" id="" name="cat" value="business">
+        <label for="business">business</label><br><br>
+      </div>
+      
+
+      <textarea st name="courseDescription" id="" cols="50" rows="5" placeholder="course description"></textarea><br>
+
+        
+
+      <button type="button" onclick="addFileCarrier()">add section</button><br>
+
+      <div id="fileInputDiv">
+
+        
+
+      </div>
+      
+      <label for="price">course price in NIS</label>
+      <input type="text" name="price" id=""><br>
+      <button type="submit">submit files</button>
+    </form>
+
+  </div>
+
+
+
+  <script>
+    let Id = 0
+    function addFileCarrier()
+    {
+      var fileDiv = document.createElement('div');
+      fileDiv.classList.add('fileDiv');
+      fileDiv.id = Id;
+
+
+      // Create button to remove the file div
+      var removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'remove file';
+      removeButton.addEventListener('click', function() {
+        removeFileCarrier(this); // Pass the clicked button as an argument
+      });
+      fileDiv.appendChild(removeButton);
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create input for section title
+      var sectionTitleInput = document.createElement('input');
+      sectionTitleInput.type = 'text';
+      sectionTitleInput.name = 'sectionTitle';
+      sectionTitleInput.placeholder = 'section title';
+      fileDiv.appendChild(sectionTitleInput);
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create textarea for section description
+      var sectionDescriptionTextarea = document.createElement('textarea');
+      sectionDescriptionTextarea.name = 'sectionDescription';
+      sectionDescriptionTextarea.cols = '50';
+      sectionDescriptionTextarea.rows = '3';
+      sectionDescriptionTextarea.placeholder = 'section description';
+      fileDiv.appendChild(sectionDescriptionTextarea);
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create input for section duration
+      var sectionDurationInput = document.createElement('input');
+      sectionDurationInput.type = 'text';
+      sectionDurationInput.name = 'sectionduration';
+      sectionDurationInput.placeholder = 'section duration';
+      fileDiv.appendChild(sectionDurationInput);
+      fileDiv.appendChild(document.createElement('br'));
+
+
+      var fileInputLabel = document.createElement('label')
+      fileInputLabel.for = 'file'
+      fileInputLabel.textContent = 'section content'
+      fileDiv.appendChild(fileInputLabel);
+
+      // Create input for file
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.name = 'file';
+      fileDiv.appendChild(fileInput);
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create button to remove the file div
+      var assignmentButton = document.createElement('button');
+      assignmentButton.type = 'button';
+      assignmentButton.textContent = 'add assignment';
+      assignmentButton.addEventListener('click', function() {
+        //removeFileCarrier(this); // Pass the clicked button as an argument
+        addAssignmentCarrier(this);
+      });
+      fileDiv.appendChild(assignmentButton);
+      fileDiv.appendChild(document.createElement('br'));
+
+
+
+      // Append the fileDiv to the body or another container element
+      document.getElementById("fileInputDiv").appendChild(fileDiv);
+
+      Id++
+      console.log("hello");
+    }
+
+    function removeFileCarrier(button) {
+    // Find the parent fileDiv based on the clicked button
+    var fileDiv = button.closest('.fileDiv');
+    
+    // Remove the fileDiv if found
+    if (fileDiv) {
+      fileDiv.remove();
+    }
+  }
+
+  function addAssignmentCarrier(button) {
+    // Find the parent fileDiv based on the clicked button
+    var fileDiv = button.closest('.fileDiv');
+    
+    // Remove the fileDiv if found
+    if (fileDiv) {
+      // Create input for file
+      var assDiv = document.createElement('div');
+      assDiv.classList.add('assDiv');
+
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.name = 'assfile';
+      assDiv.appendChild(fileInput);
+
+      // Create button to remove the file div
+      var removeAssButton = document.createElement('button');
+      removeAssButton.type = 'button';
+      removeAssButton.textContent = '-';
+      removeAssButton.addEventListener('click', function() {
+        //removeFileCarrier(this); // Pass the clicked button as an argument
+        removeAssignmentCarrier(this);
+      });
+      assDiv.appendChild(removeAssButton);
+
+      fileDiv.appendChild(assDiv);
+    }
+  }
+
+  function removeAssignmentCarrier(button) {
+    // Find the parent fileDiv based on the clicked button
+    var div = button.closest('.assDiv');
+    
+    // Remove the fileDiv if found
+    if (div) {
+      // Create input for file
+      div.remove()
+    }
+  }
+  </script>
+  <%- include('footer') -%> 

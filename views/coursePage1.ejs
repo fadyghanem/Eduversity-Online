@@ -1,0 +1,73 @@
+<%- include('header') -%>
+
+    <div class="fileDiv" style="text-align: center; margin: 20px 20% 20px 20%;">
+      <h1><%-course.title%></h1><br>
+      <h3><%-course.description%></h2>
+  
+  <%
+  -course.material.forEach(section =>{
+      %>
+      <div class="fileDiv" onclick="showvid('<%-section.section_Title%>')" style="background-color: rgb(198, 255, 247); text-align: center; margin: 20px 20% 20px 20%;">
+          
+          <p style="margin: 10px;">
+              title: <%-section.section_Title%>   <br><br>
+              duration: <%-section.section_duration%><br><br>
+              assignments: <%-section.section_assignment_num%><br><br>
+              description : <%-section.section_Description%>
+          </p>
+          
+      </div>
+      <%
+  })
+  %>
+      <h3>only for <%-course.price%>$!!</h3>
+
+      <%if(inst)
+      {%>
+      instructor cant buy course :)
+      <%}
+      else
+      {%>
+        <a href="<%-course._id%>/purchase">purchase</a>
+      <%}%>
+  </div>
+
+    <div class="fileDiv" style="text-align: center; margin: 20px 20% 20px 20%;">
+        <h1>course reviews</h1><br>
+        <div id="row">
+
+        </div>
+        <button onclick="slide()"> -load more- </button>
+    </div>
+    
+  <script>
+    let x = 0
+    slide()
+
+      function slide()
+      {
+        fetch('/getreviews?from=' + x)
+        .then(response => response.json())
+        .then(reviews => {
+          reviews.forEach(review => {
+            document.getElementById("row").innerHTML += 
+            `   <ul >
+                    <li>
+                        <div>
+                            <label for="" style="color: rgb(76, 94, 250)">${review.user_name}:</label>
+                            <label for="" >${review.rating}/10</label>
+                            <label for="" style="opacity: 0.5;">${review.date}</label>
+                        </div>
+                        <div style="padding-left: 15px;">
+                            <label for="">${review.description}</label>
+                        </div>
+                    </li>
+            
+                </ul><br>`
+          });
+        });
+        x++
+      }
+    
+  </script>
+<%- include('footer') -%> 

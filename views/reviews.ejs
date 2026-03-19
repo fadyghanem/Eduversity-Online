@@ -1,0 +1,227 @@
+<%- include('header') -%>
+
+<div class="fileDiv" >
+    <ul >
+        <div>
+            
+            <label for="" style="float: left;"><%-course.title%> </label>
+            <label for="" style="float: right;"><%-course.date%></label>
+            <label for="" style="opacity: 0.5;">_by <%-course.instructor_name%></label>
+        </div>
+         
+        <li style="border-radius: 10px; margin: 5px;">
+            <div style="text-align: center;">
+                <%-course.description%>
+            </div>
+        </li>
+        
+    </ul>
+
+</div>
+
+<div class="fileDiv" style="padding: 10px;">
+
+    <button id="addbtn" type="button" onclick="addReview()" <% if(role == 'instructor') {
+        %>style="display: none;"  
+        <%}
+        else
+        {
+            %>
+            style="display: block;"
+            <%
+        }
+        %>
+    <button>add review</button>
+
+  <div id="fileInputDiv">
+
+  </div><br>
+<%  if(role == 'admin')
+    {
+        reviews.forEach(review => { %>
+            <ul >
+                <li>
+                    <div>
+                        <label for="" style="color: rgb(76, 94, 250)"><%-review.user_name%>:</label>
+                        <label for="" ><%-review.rating%>/10</label>
+                        <label for="" style="opacity: 0.5;"><%-review.date%></label>
+                    </div>
+                    <div style="padding-left: 15px;">
+                        <label for=""><%-review.description%></label>
+                    </div>
+                    <button onclick="update('<%-review._id%>')">delete</button>
+                </li>
+                
+            </ul>
+            
+        <% })
+    }
+    else
+    {
+        reviews.forEach(review => { %>
+            <ul >
+                <li>
+                    <div>
+                        <label for="" style="color: rgb(76, 94, 250)"><%-review.user_name%>:</label>
+                        <label for="" ><%-review.rating%>/10</label>
+                        <label for="" style="opacity: 0.5;"><%-review.date%></label>
+                    </div>
+                    <div style="padding-left: 15px;">
+                        <label for=""><%-review.description%></label>
+                    </div>
+                </li>
+                
+            </ul>
+            
+        <% })
+    }%>
+</div>
+
+<script>
+    function show(id)
+    {
+        if(document.getElementById(id).style.display == "block")
+        {
+            document.getElementById(id).style.display = "none"
+        }
+        else
+        {
+            document.getElementById(id).style.display = "block"
+        }
+        
+    }
+
+    let Id = 0
+    function addReview()
+    {
+        document.getElementById("addbtn").style.display = "none"
+        var fileDiv = document.createElement('div');
+        fileDiv.classList.add('fileDiv');
+        fileDiv.id = Id;
+
+        var ratingLabel = document.createElement('label')
+        ratingLabel.for = 'reviewSelectRating'
+        ratingLabel.innerText = 'rate: '
+        ratingLabel.style.marginLeft = '20px'
+        fileDiv.appendChild(ratingLabel);
+
+        var reviewSelectRating = document.createElement('select')
+        reviewSelectRating.name = 'rating'
+        reviewSelectRating.id = 'rating'
+        reviewSelectRating.style.margin = '10px 100px 10px 20px'
+
+        
+        for(let i = 10; i > 0; i--)
+        {
+            var ratingOption = document.createElement('option')
+            ratingOption.value = i
+            ratingOption.text = i
+            reviewSelectRating.appendChild(ratingOption)
+        }
+
+        fileDiv.appendChild(reviewSelectRating);
+
+        
+        // Create textarea for section description
+        var reviewDescriptionTextarea = document.createElement('textarea');
+        reviewDescriptionTextarea.name = 'reviewdescription';
+        reviewDescriptionTextarea.cols = '50';
+        reviewDescriptionTextarea.rows = '3';
+        reviewDescriptionTextarea.placeholder = 'review description';
+        fileDiv.appendChild(reviewDescriptionTextarea);
+
+        var paragraph = document.createElement('p');
+        fileDiv.appendChild(paragraph)
+
+        fileDiv.appendChild(document.createElement('br'));
+
+        // Create button to remove the file div
+        var removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.textContent = 'cancel';
+        removeButton.addEventListener('click', function() {
+            cancel(this); // Pass the clicked button as an argument
+        });
+        fileDiv.appendChild(removeButton);
+
+        // Create button to add a question to the file div
+        var postButton = document.createElement('button');
+        postButton.type = 'button';
+        postButton.textContent = 'post';
+        postButton.addEventListener('click', function() {
+            console.log('hello')
+            console.log(reviewSelectRating.value);
+            console.log(reviewDescriptionTextarea.value);
+            //document.getElementsByName
+            if(reviewDescriptionTextarea.value == "" )
+                {
+                    reviewDescriptionTextarea.style.borderColor = "red"
+                    paragraph.innerText = "description is missing!"
+                }
+            else
+            {
+                reviewDescriptionTextarea.style.borderColor = ""
+                paragraph.innerText = ""
+                let review = {
+                    rating: reviewSelectRating.value,
+                    description: reviewDescriptionTextarea.value
+                }
+                fetch('/addReview', {
+                    method: 'POST',
+                    headers: {
+                    'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(review)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.res == 'not logged in!')
+                    {
+                        location.replace('/')
+                    }
+                    else
+                    {
+                        location.reload()
+                    }
+                })
+            }
+        });
+        
+        fileDiv.appendChild(postButton);
+
+
+      // Append the fileDiv to the body or another container element
+        document.getElementById("fileInputDiv").appendChild(fileDiv);
+
+        Id++
+        console.log("hello");
+    }
+
+    function cancel(button) {
+    // Find the parent fileDiv based on the clicked button
+    var fileDiv = button.closest('.fileDiv');
+    
+    document.getElementById("addbtn").style.display = "block"
+
+    // Remove the fileDiv if found
+    if (fileDiv) {
+      fileDiv.remove();
+    }
+  }
+
+  function update(id)
+  {
+    fetch('/updateReview', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({id: id})
+        }).then(location.reload())
+  }
+
+
+</script>
+    
+
+<%- include('footer') -%>

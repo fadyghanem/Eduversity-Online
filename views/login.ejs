@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/registrationCss.css">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300&display=swap" rel="stylesheet">
+
+    <title><%=title%></title>
+</head>
+
+
+
+<body>
+    <div class="registration-form">
+        <h1>log in</h1>
+        <form name="log" action="/login" onsubmit="return validate()" method="post">
+            <p>username: </p>
+            <input class="username" type="text" name="username" placeholder="username"><br>
+
+            <p>password: </p>
+            <input class="password" type="password" name="password" placeholder="password">
+
+            <button type="submit" >log In</button>
+
+            <p id="message"><%=msg%></p>
+
+            <p>forgot your password? <a href="forgotPass.html">reset</a></p>
+            <p>dont have an account? <a href="/signup">sign up</a></p>
+        </form>
+    </div>
+
+    <script>
+        function validate()
+        {
+            let username = document.forms["log"]["username"].value
+            let password = document.forms["log"]["password"].value
+            if(username == '' || password == '')
+            {
+                document.getElementById('message').innerText = 'missing credinials'
+                return false
+            }
+            else if(!validateDetails(username, password))
+            {
+                document.getElementById('message').innerText = 'dont enter weird characters, only letters and numbers please.'
+                document.forms["log"]["username"].value = ""
+                document.forms["log"]["password"].value = ""
+                return false
+            }
+        }
+    
+
+
+        function validateDetails(username, password, email, confirmPassword, firstname, lastname)
+        {
+            var regexPattern = /^[a-zA-Z0-9]+$/;
+            var regexNamePattern = /^[a-zA-Z]+$/;
+            var regexEmailPattern = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+
+            if(email)
+            {
+                console.log(email)
+            }
+            
+            if(username && password && regexPattern.test(username) && 
+            regexPattern.test(password))
+            {
+                if(email && confirmPassword && firstname && lastname)
+                {
+                    if(regexEmailPattern.test(email) && 
+                    regexPattern.test(confirmPassword) && 
+                    regexNamePattern.test(firstname) && 
+                    regexNamePattern.test(lastname))
+                    {
+                        return true
+                    }
+                    else
+                        return false
+                }
+
+                else if(email || confirmPassword || firstname || lastname)
+                    return false
+
+                
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }   
+    </script>
+    
+
+</body>
+</html>

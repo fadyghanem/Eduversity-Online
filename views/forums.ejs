@@ -1,0 +1,219 @@
+<%- include('header') -%>
+
+<div class="fileDiv" style="display: inline;"><%-course.title%></div>
+
+
+
+<div class="fileDiv" >
+    <ul >
+        <div>
+            
+            <label for="" style="float: left;"><%-course.title%> </label>
+            <label for="" style="float: right;"><%-course.date%></label>
+            <label for="" style="opacity: 0.5;">_by <%-course.instructor_name%></label>
+        </div>
+         
+        <li style="border-radius: 10px; margin: 5px;">
+            <div>
+                <%-course.description%>
+            </div>
+        </li>
+        
+    </ul>
+
+</div>
+
+
+<div class="fileDiv" style="padding-top: 10px;">
+
+    <button id="addbtn" type="button" onclick="addQuestion()" style="display: block;">add question</button>
+
+  <div id="fileInputDiv">
+
+  </div><br>
+  <%if(permissions){
+    questions.forEach(question => { %>
+        <ul >
+            <div>
+                
+                <label for="" style="float: left;"><%-question.user_name%>:</label>
+                <label for="" style="float: right; border-radius: 10px; padding: 5px;" <%if(question.status == 'solved'){%> class='green' <%}
+                    else if(question.status == 'not solved'){%> class='red' <%}
+                    %>
+                ><%-question.status%></label>
+                <label for="" style="opacity: 0.5;"><%-question.date%></label>
+            </div>
+             
+            <li>
+                <a href="forums/question/answers/<%-question._id%>"><%-question.description%></a>
+            </li>
+            <button onclick="reveal(this)">update</button><div class="update" style="display: none;">
+                <button onclick="update('s', '<%-question._id%>')">solved</button>
+                <button onclick="update('n', '<%-question._id%>')">not solved</button>
+                <button onclick="update('d', '<%-question._id%>')">delete</button>
+            </div>
+            
+            
+        </ul>
+        
+    <% })
+    }
+    else 
+    {
+        questions.forEach(question => { %>
+            <ul >
+                <div>
+                    
+                    <label for="" style="float: left;"><%-question.user_name%>:</label>
+                    <label for="" style="float: right; border-radius: 10px; padding: 5px;" <%if(question.status == 'solved'){%> class='green' <%}
+                        else if(question.status == 'not solved'){%> class='red' <%}
+                        %>
+                    ><%-question.status%></label>
+                    <label for="" style="opacity: 0.5;"><%-question.date%></label>
+                </div>
+                 
+                <li>
+                    <a href="forums/question/answers/<%-question._id%>"><%-question.description%></a>
+                </li>
+            </ul>
+            
+        <% })
+    }%>
+</div>
+
+<script>
+
+    let Id = 0
+    function addQuestion()
+    {
+        document.getElementById("addbtn").style.display = "none"
+      var fileDiv = document.createElement('div');
+      fileDiv.classList.add('fileDiv');
+      fileDiv.id = Id;
+
+      // Create input for section title
+      var questionTitleInput = document.createElement('input');
+      questionTitleInput.type = 'text';
+      questionTitleInput.name = 'questiontitle';
+      questionTitleInput.placeholder = 'question title';
+      fileDiv.appendChild(questionTitleInput);
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create textarea for section description
+      var questionDescriptionTextarea = document.createElement('textarea');
+      questionDescriptionTextarea.name = 'questiondescription';
+      questionDescriptionTextarea.cols = '50';
+      questionDescriptionTextarea.rows = '3';
+      questionDescriptionTextarea.placeholder = 'question description';
+      fileDiv.appendChild(questionDescriptionTextarea);
+
+      var paragraph = document.createElement('p');
+        fileDiv.appendChild(paragraph)
+
+      fileDiv.appendChild(document.createElement('br'));
+
+      // Create button to remove the file div
+      var removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.textContent = 'cancel';
+      removeButton.addEventListener('click', function() {
+        cancel(this); // Pass the clicked button as an argument
+      });
+      fileDiv.appendChild(removeButton);
+
+      // Create button to add a question to the file div
+      var postButton = document.createElement('button');
+      postButton.type = 'button';
+      postButton.textContent = 'post';
+      postButton.addEventListener('click', function() {
+        console.log('hello')
+        console.log(questionDescriptionTextarea.value);
+        //document.getElementsByName
+        if(questionTitleInput.value == "" || questionDescriptionTextarea.value == "")
+        {
+            if(questionTitleInput.value == "" )
+            {
+                questionTitleInput.style.borderColor = "red"
+                paragraph.innerText = "title is missing!"
+            }
+            if(questionDescriptionTextarea.value == "" )
+            {
+                questionDescriptionTextarea.style.borderColor = "red"
+                paragraph.innerText = "description is missing!"
+            }
+        }
+        else
+        {
+            questionTitleInput.style.borderColor = ""
+            questionDescriptionTextarea.style.borderColor = ""
+            paragraph.innerText = ""
+            let question = {
+                title: questionTitleInput.value,
+                description: questionDescriptionTextarea.value
+            }
+            fetch('/addQuestion', {
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(question)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.res == 'not logged in!')
+                {
+                    location.replace('/')
+                }
+                else
+                {
+                    location.reload()
+                }
+            })
+        }
+      });
+      
+      fileDiv.appendChild(postButton);
+
+
+      // Append the fileDiv to the body or another container element
+      document.getElementById("fileInputDiv").appendChild(fileDiv);
+
+      Id++
+      console.log("hello");
+    }
+
+    function cancel(button) {
+    // Find the parent fileDiv based on the clicked button
+    var fileDiv = button.closest('.fileDiv');
+    
+    document.getElementById("addbtn").style.display = "block"
+
+    // Remove the fileDiv if found
+    if (fileDiv) {
+      fileDiv.remove();
+    }
+  }
+
+  function update(change, id)
+  {
+    fetch('/updateQuestion', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({change: change, id: id})
+        }).then(location.reload())
+  }
+
+  function reveal(btn)
+  {
+    var ele = btn.nextSibling
+    console.log(btn)
+    console.log(ele);
+    ele.style.display = 'block'
+  }
+
+</script>
+    
+
+<%- include('footer') -%>
